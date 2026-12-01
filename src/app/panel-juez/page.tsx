@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
-import { Scale } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getOrCreateEventConfig } from "@/lib/queries";
 import { JudgeCabinetClient } from "@/components/judge/JudgeCabinetClient";
 
 export const dynamic = "force-dynamic";
@@ -16,20 +14,17 @@ export default async function PanelJuezPage() {
     redirect("/");
   }
 
-  const [config, fightsRaw] = await Promise.all([
-    getOrCreateEventConfig(),
-    prisma.fight.findMany({
-      orderBy: { orderIndex: "asc" },
-      include: {
-        redFighter: { select: { id: true, name: true, nickname: true } },
-        blueFighter: { select: { id: true, name: true, nickname: true } },
-        scorecards: {
-          where: { judgeId: user.id },
-          take: 1,
-        },
+  const fightsRaw = await prisma.fight.findMany({
+    orderBy: { orderIndex: "asc" },
+    include: {
+      redFighter: { select: { id: true, name: true, nickname: true } },
+      blueFighter: { select: { id: true, name: true, nickname: true } },
+      scorecards: {
+        where: { judgeId: user.id },
+        take: 1,
       },
-    }),
-  ]);
+    },
+  });
 
   const fights = fightsRaw.map((f) => ({
     id: f.id,
@@ -59,25 +54,17 @@ export default async function PanelJuezPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.22em] text-sky-400">
-          <Scale className="h-3.5 w-3.5" />
-          MESA TÉCNICA RINGSIDE · {user.displayName.toUpperCase()}
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-400">
+          {user.displayName}
         </span>
-        <h1 className="font-display mt-1 text-5xl tracking-wide text-white sm:text-6xl">
-          CABINA OFICIAL DE JUECES
+        <h1 className="font-display mt-0.5 text-3xl tracking-wide text-white sm:text-4xl">
+          PUNTUACIÓN DE JUECES
         </h1>
-        <p className="text-sm text-zinc-400">
-          Puntúa asalto a asalto en directo con un toque. Tus tarjetas publicadas se mostrarán a todos los espectadores en cuanto el Admin oficialice el combate.
-        </p>
       </div>
 
-      <JudgeCabinetClient
-        fights={fights}
-        roundDurationSeconds={config.roundDurationSeconds}
-        restSeconds={config.restSeconds}
-      />
+      <JudgeCabinetClient fights={fights} />
     </div>
   );
 }

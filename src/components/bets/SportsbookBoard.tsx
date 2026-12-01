@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Coins, Crown, Flame, Swords } from "lucide-react";
+import { motion } from "framer-motion";
+import { ChevronRight, Crown } from "lucide-react";
 import { BetSlip, type BetSlipFightInfo } from "@/components/bets/BetSlip";
 import { FighterPortrait } from "@/components/ui/FighterPortrait";
 import {
@@ -75,7 +76,7 @@ export function SportsbookBoard({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Left: Dense Sportsbook Odds Table */}
+      {/* Lista Compacta de Mercados */}
       <div className="space-y-3 lg:col-span-7">
         {fights.map((fight) => {
           const statusMeta = formatFightStatus(fight.status);
@@ -86,29 +87,30 @@ export function SportsbookBoard({
               key={fight.id}
               className={cn(
                 "velada-card rounded-2xl p-4 transition",
-                isSelected && "border-amber-400/50 ring-1 ring-amber-400/25",
+                isSelected && "border-amber-400/40",
                 fight.isMainEvent && "velada-card-gold"
               )}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2">
                   {fight.isMainEvent && (
-                    <span className="inline-flex items-center gap-1 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-black uppercase text-zinc-950">
-                      <Crown className="h-3 w-3" />
-                      ESTELAR
+                    <span className="inline-flex items-center gap-1 rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-zinc-950">
+                      <Crown className="h-2.5 w-2.5" />
+                      Estelar
                     </span>
                   )}
-                  <span className="font-bold text-zinc-200">{fight.title}</span>
+                  <span className="font-semibold text-zinc-200">
+                    {fight.title}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-400">
-                    <Coins className="h-3 w-3 text-amber-400" />
-                    {formatVCoins(fight.stats.totalPool)} VC
+                <div className="flex items-center gap-2.5">
+                  <span className="font-mono text-[11px] text-zinc-500">
+                    {formatVCoins(fight.stats.totalPool)} PTS
                   </span>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase",
+                      "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold",
                       statusMeta.badgeClass
                     )}
                   >
@@ -120,20 +122,21 @@ export function SportsbookBoard({
                 </div>
               </div>
 
-              {/* Compact 2-Button Sportsbook Odds Row */}
+              {/* Botones de Cuota */}
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => handleSelectOdd(fight.id, "RED")}
                   className={cn(
                     "flex items-center justify-between rounded-xl border p-2.5 text-left transition",
                     isSelected && activeCorner === "RED"
-                      ? "border-rose-500 bg-rose-600/20"
-                      : "border-white/10 bg-[#0B0B10] hover:border-rose-500/40"
+                      ? "border-rose-500 bg-rose-500/15"
+                      : "border-white/10 bg-black/30 hover:border-white/20"
                   )}
                 >
-                  <div className="flex items-center gap-2.5 overflow-hidden">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-rose-500/10">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-rose-500/10">
                       <FighterPortrait
                         src={fight.redFighter.photoUrl}
                         alt={fight.redFighter.name}
@@ -142,32 +145,33 @@ export function SportsbookBoard({
                       />
                     </div>
                     <div className="min-w-0">
-                      <span className="block truncate font-display text-xl leading-none text-white">
+                      <span className="block truncate font-display text-lg leading-none text-white sm:text-xl">
                         {fight.redFighter.name.toUpperCase()}
                       </span>
-                      <span className="block truncate text-[11px] text-rose-300">
-                        {fight.stats.redPercent}% apoyo
+                      <span className="block text-[11px] text-zinc-400">
+                        {fight.stats.redPercent}%
                       </span>
                     </div>
                   </div>
 
-                  <span className="ml-2 shrink-0 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 font-mono text-sm font-black text-emerald-300">
+                  <span className="ml-2 shrink-0 rounded-lg bg-emerald-500/15 px-2 py-1 font-mono text-xs font-extrabold text-emerald-400 sm:text-sm">
                     {formatOdds(fight.stats.redOdds)}
                   </span>
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => handleSelectOdd(fight.id, "BLUE")}
                   className={cn(
                     "flex items-center justify-between rounded-xl border p-2.5 text-left transition",
                     isSelected && activeCorner === "BLUE"
-                      ? "border-blue-500 bg-blue-600/20"
-                      : "border-white/10 bg-[#0B0B10] hover:border-blue-500/40"
+                      ? "border-blue-500 bg-blue-500/15"
+                      : "border-white/10 bg-black/30 hover:border-white/20"
                   )}
                 >
-                  <div className="flex items-center gap-2.5 overflow-hidden">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-blue-500/10">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-blue-500/10">
                       <FighterPortrait
                         src={fight.blueFighter.photoUrl}
                         alt={fight.blueFighter.name}
@@ -176,32 +180,27 @@ export function SportsbookBoard({
                       />
                     </div>
                     <div className="min-w-0">
-                      <span className="block truncate font-display text-xl leading-none text-white">
+                      <span className="block truncate font-display text-lg leading-none text-white sm:text-xl">
                         {fight.blueFighter.name.toUpperCase()}
                       </span>
-                      <span className="block truncate text-[11px] text-blue-300">
-                        {fight.stats.bluePercent}% apoyo
+                      <span className="block text-[11px] text-zinc-400">
+                        {fight.stats.bluePercent}%
                       </span>
                     </div>
                   </div>
 
-                  <span className="ml-2 shrink-0 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 font-mono text-sm font-black text-emerald-300">
+                  <span className="ml-2 shrink-0 rounded-lg bg-emerald-500/15 px-2 py-1 font-mono text-xs font-extrabold text-emerald-400 sm:text-sm">
                     {formatOdds(fight.stats.blueOdds)}
                   </span>
-                </button>
+                </motion.button>
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-zinc-400">
-                <span className="inline-flex items-center gap-1">
-                  <Flame className="h-3 w-3 text-amber-400" />
-                  {fight.stats.totalBetsCount} apuestas registradas
-                </span>
+              <div className="mt-2.5 flex justify-end">
                 <Link
                   href={`/combates/${fight.slug}`}
-                  className="inline-flex items-center gap-0.5 font-semibold text-amber-400 hover:underline"
+                  className="inline-flex items-center gap-0.5 text-[11px] font-medium text-zinc-400 hover:text-white"
                 >
-                  <Swords className="mr-1 h-3 w-3" />
-                  Ver Cara a Cara
+                  Ficha del combate
                   <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -210,7 +209,7 @@ export function SportsbookBoard({
         })}
       </div>
 
-      {/* Right: Sticky Live BetSlip */}
+      {/* Cupón Fijo */}
       <div id="sportsbook-slip" className="lg:col-span-5">
         <div className="lg:sticky lg:top-20">
           {activeFight && (

@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070709;
-  --surface: #121217;
-  --surface-elevated: #181820;
+  --background: #060608;
+  --surface: #111116;
+  --surface-elevated: #17171f;
   --foreground: #f8fafc;
   --gold: #f59e0b;
   --combat-red: #e11d48;
@@ -23,57 +23,52 @@
 }
 
 html {
-  background-color: #070709;
+  background-color: #060608;
   color: #f8fafc;
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background-color: #070709;
+  background-color: #060608;
   color: #f8fafc;
   font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   min-height: 100dvh;
   overflow-x: hidden;
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.12), transparent 65%),
-    radial-gradient(ellipse 55% 35% at 12% 20%, rgba(225, 29, 72, 0.09), transparent 60%),
-    radial-gradient(ellipse 55% 35% at 88% 22%, rgba(59, 130, 246, 0.08), transparent 60%);
+    radial-gradient(ellipse 75% 40% at 50% -8%, rgba(245, 158, 11, 0.11), transparent 65%),
+    radial-gradient(ellipse 45% 30% at 10% 18%, rgba(225, 29, 72, 0.07), transparent 60%),
+    radial-gradient(ellipse 45% 30% at 90% 18%, rgba(59, 130, 246, 0.07), transparent 60%);
 }
 
 .font-display {
   font-family: var(--font-bebas), Impact, sans-serif;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.035em;
 }
 
-/* Glassmorphism & Carbon Cards */
 .velada-card {
-  background: linear-gradient(180deg, rgba(22, 22, 29, 0.88) 0%, rgba(15, 15, 20, 0.94) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, rgba(20, 20, 27, 0.88) 0%, rgba(13, 13, 18, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  backdrop-filter: blur(18px);
 }
 
 .velada-card-gold {
-  background: linear-gradient(180deg, rgba(28, 23, 14, 0.92) 0%, rgba(15, 15, 20, 0.96) 100%);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  box-shadow: 0 0 40px -12px rgba(245, 158, 11, 0.22);
-  backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, rgba(28, 22, 12, 0.92) 0%, rgba(13, 13, 18, 0.96) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  box-shadow: 0 12px 42px -14px rgba(245, 158, 11, 0.2);
+  backdrop-filter: blur(18px);
 }
 
-/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070709;
+  background: #060608;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #272732;
+  background: #252530;
   border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3f3f50;
 }

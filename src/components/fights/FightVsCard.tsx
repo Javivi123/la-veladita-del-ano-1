@@ -3,17 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronRight,
-  Coins,
-  Crown,
-  Scale,
-  Swords,
-  Trophy,
-  Users,
-  X,
-  Zap,
-} from "lucide-react";
+import { ChevronRight, Crown, Trophy, X } from "lucide-react";
 import { FighterPortrait } from "@/components/ui/FighterPortrait";
 import { BetSlip } from "@/components/bets/BetSlip";
 import {
@@ -69,6 +59,7 @@ export interface FightCardData {
 
 interface FightVsCardProps {
   fight: FightCardData;
+  index?: number;
   userBalance: number | null;
   userFighterId?: string | null;
   allowFighterSelfBet?: boolean;
@@ -76,6 +67,7 @@ interface FightVsCardProps {
 
 export function FightVsCard({
   fight,
+  index = 0,
   userBalance,
   userFighterId = null,
   allowFighterSelfBet = false,
@@ -91,29 +83,31 @@ export function FightVsCard({
   return (
     <>
       <motion.article
-        whileHover={{ y: -3 }}
-        transition={{ duration: 0.2 }}
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-40px" }}
+        transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.25) }}
         className={cn(
-          "group relative overflow-hidden rounded-3xl transition-shadow",
+          "group relative overflow-hidden rounded-2xl transition-colors sm:rounded-3xl",
           fight.isMainEvent
             ? "velada-card-gold"
-            : "velada-card hover:border-white/20"
+            : "velada-card hover:border-white/15"
         )}
       >
-        {/* Background Corner Gradients */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-rose-600/12 via-rose-600/5 to-transparent" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-blue-600/12 via-blue-600/5 to-transparent" />
+        {/* Subtle Corner Lighting */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-rose-600/10 via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-blue-600/10 via-transparent to-transparent" />
 
-        {/* Card Top Header */}
-        <div className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
+        {/* Header */}
+        <div className="relative flex items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-2.5 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2">
             {fight.isMainEvent && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-zinc-950">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-zinc-950">
                 <Crown className="h-3 w-3" />
-                MAIN EVENT
+                Estelar
               </span>
             )}
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-200">
+            <span className="truncate text-xs font-semibold text-zinc-200">
               {fight.title}
             </span>
             <span className="hidden text-xs text-zinc-500 sm:inline">
@@ -121,232 +115,193 @@ export function FightVsCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1 text-xs font-medium text-zinc-400 sm:inline-flex">
-              <Coins className="h-3.5 w-3.5 text-amber-400" />
-              <span className="font-mono">{formatVCoins(fight.stats.totalPool)}</span> VC en juego
-            </span>
-
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider",
-                statusMeta.badgeClass
-              )}
-            >
-              <span className={cn("h-1.5 w-1.5 rounded-full", statusMeta.dotClass)} />
-              {statusMeta.label}
-            </span>
-          </div>
+          <span
+            className={cn(
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold",
+              statusMeta.badgeClass
+            )}
+          >
+            <span className={cn("h-1.5 w-1.5 rounded-full", statusMeta.dotClass)} />
+            {statusMeta.label}
+          </span>
         </div>
 
-        {/* Main VS Poster Stage */}
-        <div className="relative grid grid-cols-12 items-end gap-2 px-3 pt-5 sm:px-6 sm:pt-6">
-          {/* RED CORNER */}
+        {/* VS Poster */}
+        <div className="relative grid grid-cols-11 items-end gap-1 px-3 pt-4 sm:px-6 sm:pt-6">
+          {/* RED */}
           <div
             className={cn(
               "col-span-5 flex flex-col items-center text-center transition",
-              blueWon && "opacity-55 grayscale-[35%]"
+              blueWon && "opacity-50 grayscale-[40%]"
             )}
           >
-            <div className="relative h-40 w-full max-w-[190px] sm:h-52">
+            <Link
+              href={`/combates/${fight.slug}`}
+              className="relative block h-36 w-full max-w-[165px] sm:h-48 sm:max-w-[190px]"
+            >
               {redWon && (
-                <div className="absolute -top-2 left-1/2 z-20 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase text-zinc-950 shadow-lg">
+                <span className="absolute -top-1 left-1/2 z-20 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold uppercase text-zinc-950 shadow">
                   <Trophy className="h-3 w-3" />
-                  GANADOR
-                </div>
+                  Victoria
+                </span>
               )}
               <FighterPortrait
                 src={fight.redFighter.photoUrl}
                 alt={fight.redFighter.name}
                 corner="RED"
-                className="h-full w-full drop-shadow-[0_10px_25px_rgba(225,29,72,0.28)] transition-transform duration-300 group-hover:scale-[1.04]"
+                className="h-full w-full drop-shadow-[0_10px_22px_rgba(225,29,72,0.24)] transition-transform duration-300 group-hover:scale-[1.03]"
               />
-            </div>
+            </Link>
 
-            <div className="mt-2 w-full">
-              <span className="inline-block rounded bg-rose-500/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-rose-400">
-                Esquina Roja
-              </span>
-              <h3 className="font-display mt-1 text-3xl leading-none tracking-wide text-white sm:text-5xl">
+            <div className="mt-1.5 w-full">
+              <h3 className="font-display truncate text-2xl leading-none text-white sm:text-4xl">
                 {fight.redFighter.name.toUpperCase()}
               </h3>
-              <p className="truncate text-xs font-medium text-zinc-400">
-                &ldquo;{fight.redFighter.nickname}&rdquo;
-              </p>
-              <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
-                {fight.redFighter.weightKg} kg · {fight.redFighter.heightCm} cm
+              <p className="truncate text-[11px] text-zinc-400 sm:text-xs">
+                {fight.redFighter.nickname}
               </p>
             </div>
           </div>
 
-          {/* CENTER VS EMBLEM */}
-          <div className="col-span-2 flex flex-col items-center justify-center pb-10 sm:pb-14">
-            <div
+          {/* VS */}
+          <div className="col-span-1 flex flex-col items-center justify-center pb-9 sm:pb-12">
+            <span
               className={cn(
-                "flex h-12 w-12 items-center justify-center rounded-2xl border shadow-xl sm:h-16 sm:w-16",
-                fight.isMainEvent
-                  ? "border-amber-400/60 bg-gradient-to-br from-amber-500/30 to-zinc-950 text-amber-300"
-                  : "border-white/15 bg-zinc-900/90 text-white"
+                "font-display text-xl sm:text-3xl",
+                fight.isMainEvent ? "text-amber-400" : "text-zinc-500"
               )}
             >
-              <span className="font-display text-2xl tracking-wider sm:text-4xl">
-                VS
-              </span>
-            </div>
-            <span className="mt-2 text-center font-mono text-[10px] text-zinc-500">
-              4 ROUNDS
+              VS
             </span>
           </div>
 
-          {/* BLUE CORNER */}
+          {/* BLUE */}
           <div
             className={cn(
               "col-span-5 flex flex-col items-center text-center transition",
-              redWon && "opacity-55 grayscale-[35%]"
+              redWon && "opacity-50 grayscale-[40%]"
             )}
           >
-            <div className="relative h-40 w-full max-w-[190px] sm:h-52">
+            <Link
+              href={`/combates/${fight.slug}`}
+              className="relative block h-36 w-full max-w-[165px] sm:h-48 sm:max-w-[190px]"
+            >
               {blueWon && (
-                <div className="absolute -top-2 left-1/2 z-20 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-black uppercase text-zinc-950 shadow-lg">
+                <span className="absolute -top-1 left-1/2 z-20 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-extrabold uppercase text-zinc-950 shadow">
                   <Trophy className="h-3 w-3" />
-                  GANADOR
-                </div>
+                  Victoria
+                </span>
               )}
               <FighterPortrait
                 src={fight.blueFighter.photoUrl}
                 alt={fight.blueFighter.name}
                 corner="BLUE"
-                className="h-full w-full drop-shadow-[0_10px_25px_rgba(59,130,246,0.28)] transition-transform duration-300 group-hover:scale-[1.04]"
+                className="h-full w-full drop-shadow-[0_10px_22px_rgba(59,130,246,0.24)] transition-transform duration-300 group-hover:scale-[1.03]"
               />
-            </div>
+            </Link>
 
-            <div className="mt-2 w-full">
-              <span className="inline-block rounded bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-widest text-blue-400">
-                Esquina Azul
-              </span>
-              <h3 className="font-display mt-1 text-3xl leading-none tracking-wide text-white sm:text-5xl">
+            <div className="mt-1.5 w-full">
+              <h3 className="font-display truncate text-2xl leading-none text-white sm:text-4xl">
                 {fight.blueFighter.name.toUpperCase()}
               </h3>
-              <p className="truncate text-xs font-medium text-zinc-400">
-                &ldquo;{fight.blueFighter.nickname}&rdquo;
-              </p>
-              <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
-                {fight.blueFighter.weightKg} kg · {fight.blueFighter.heightCm} cm
+              <p className="truncate text-[11px] text-zinc-400 sm:text-xs">
+                {fight.blueFighter.nickname}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Support Percentage Bar + Odds Buttons */}
-        <div className="relative mt-4 border-t border-white/[0.07] bg-[#0B0B10]/85 px-4 py-4 sm:px-6">
-          {/* Official Verdict Banner if Finalized */}
+        {/* Odds & Support Footer */}
+        <div className="relative mt-3.5 border-t border-white/[0.06] bg-black/30 px-3.5 py-3.5 sm:px-6 sm:py-4">
           {fight.status === "FINALIZADO" && fight.winnerCorner && (
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2 text-xs">
-              <span className="font-bold text-amber-200">
-                🏆 Resultado Oficial:{" "}
+            <div className="mb-3 flex items-center justify-between rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-xs">
+              <span className="font-semibold text-amber-200">
                 {fight.winnerCorner === "DRAW"
-                  ? "Empate Oficial"
-                  : `Victoria de ${
+                  ? "Resultado: Empate"
+                  : `Ganador: ${
                       fight.winnerCorner === "RED"
                         ? fight.redFighter.name
                         : fight.blueFighter.name
-                    }`}{" "}
-                ({formatFinishMethod(fight.winMethod)})
+                    } · ${formatFinishMethod(fight.winMethod)}`}
               </span>
-              {fight.scorecards && fight.scorecards.length > 0 && (
-                <Link
-                  href={`/combates/${fight.slug}#jueces`}
-                  className="inline-flex items-center gap-1 font-bold text-amber-400 hover:underline"
-                >
-                  <Scale className="h-3.5 w-3.5" />
-                  Ver {fight.scorecards.length} tarjetas de jueces
-                </Link>
-              )}
+              <Link
+                href={`/combates/${fight.slug}#jueces`}
+                className="font-semibold text-amber-400 hover:underline"
+              >
+                Tarjetas →
+              </Link>
             </div>
           )}
 
-          {/* Tug of War Support Bar */}
-          <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
-            <span className="text-rose-400">
-              {fight.stats.redPercent}% apoyo ({formatVCoins(fight.stats.redPool)} VC)
+          {/* Animated Support Bar */}
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold">
+            <span className="text-rose-400">{fight.stats.redPercent}%</span>
+            <span className="font-mono text-[11px] text-zinc-500">
+              {formatVCoins(fight.stats.totalPool)} PTS en juego
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400">
-              <Users className="h-3 w-3" />
-              {fight.stats.totalBetsCount} apuestas
-            </span>
-            <span className="text-blue-400">
-              ({formatVCoins(fight.stats.bluePool)} VC) {fight.stats.bluePercent}% apoyo
-            </span>
+            <span className="text-blue-400">{fight.stats.bluePercent}%</span>
           </div>
 
-          <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-zinc-800 p-0.5">
+          <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
             <motion.div
               initial={{ width: "50%" }}
               animate={{ width: `${fight.stats.redPercent}%` }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="h-full rounded-l-full bg-gradient-to-r from-rose-600 to-rose-400"
+              transition={{ type: "spring", stiffness: 120, damping: 22 }}
+              className="h-full bg-rose-500"
             />
             <motion.div
               initial={{ width: "50%" }}
               animate={{ width: `${fight.stats.bluePercent}%` }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="h-full rounded-r-full bg-gradient-to-l from-blue-600 to-sky-400"
+              transition={{ type: "spring", stiffness: 120, damping: 22 }}
+              className="h-full bg-blue-500"
             />
           </div>
 
-          {/* Interactive Odds & Cara a Cara Row */}
-          <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-12">
-            <button
+          {/* Clean 3-Button Odds Row */}
+          <div className="mt-3 grid grid-cols-12 gap-2">
+            <motion.button
+              whileTap={{ scale: 0.97 }}
               type="button"
               disabled={fight.status !== "APUESTAS_ABIERTAS"}
               onClick={() => setQuickBetCorner("RED")}
-              className="flex items-center justify-between rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-left transition hover:border-rose-400 hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-55 sm:col-span-4"
+              className="col-span-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left transition hover:border-rose-500/50 hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-4"
             >
-              <div>
-                <span className="block text-[10px] font-bold uppercase text-rose-300">
-                  Gana {fight.redFighter.name}
-                </span>
-                <span className="text-xs font-semibold text-zinc-300">
-                  Apostar Roja
-                </span>
-              </div>
-              <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-mono text-sm font-black text-emerald-300">
+              <span className="truncate text-xs font-semibold text-zinc-200">
+                {fight.redFighter.name}
+              </span>
+              <span className="ml-1.5 font-mono text-xs font-extrabold text-emerald-400 sm:text-sm">
                 {formatOdds(fight.stats.redOdds)}
               </span>
-            </button>
+            </motion.button>
 
             <Link
               href={`/combates/${fight.slug}`}
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.05] px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition hover:border-amber-400/50 hover:bg-white/[0.1] sm:col-span-4"
+              className="col-span-2 flex items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2.5 text-xs font-semibold text-zinc-300 transition hover:border-white/25 hover:text-white sm:col-span-4"
+              title="Ver Cara a Cara y Ficha"
             >
-              <Swords className="h-3.5 w-3.5 text-amber-400" />
-              Cara a Cara & Tarjetas
-              <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+              <span className="hidden sm:inline">Ficha y Jueces</span>
+              <ChevronRight className="h-4 w-4" />
             </Link>
 
-            <button
+            <motion.button
+              whileTap={{ scale: 0.97 }}
               type="button"
               disabled={fight.status !== "APUESTAS_ABIERTAS"}
               onClick={() => setQuickBetCorner("BLUE")}
-              className="flex items-center justify-between rounded-xl border border-blue-500/30 bg-blue-500/10 px-3.5 py-2.5 text-left transition hover:border-blue-400 hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-55 sm:col-span-4"
+              className="col-span-5 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left transition hover:border-blue-500/50 hover:bg-blue-500/10 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-4"
             >
-              <div>
-                <span className="block text-[10px] font-bold uppercase text-blue-300">
-                  Gana {fight.blueFighter.name}
-                </span>
-                <span className="text-xs font-semibold text-zinc-300">
-                  Apostar Azul
-                </span>
-              </div>
-              <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-mono text-sm font-black text-emerald-300">
+              <span className="truncate text-xs font-semibold text-zinc-200">
+                {fight.blueFighter.name}
+              </span>
+              <span className="ml-1.5 font-mono text-xs font-extrabold text-emerald-400 sm:text-sm">
                 {formatOdds(fight.stats.blueOdds)}
               </span>
-            </button>
+            </motion.button>
           </div>
         </div>
       </motion.article>
 
-      {/* Modal / Drawer de Boleto Rápido */}
+      {/* Quick Bet Drawer */}
       <AnimatePresence>
         {quickBetCorner && (
           <motion.div
@@ -357,17 +312,18 @@ export function FightVsCard({
             onClick={() => setQuickBetCorner(null)}
           >
             <motion.div
-              initial={{ y: 40, scale: 0.97 }}
-              animate={{ y: 0, scale: 1 }}
-              exit={{ y: 40, scale: 0.97 }}
+              initial={{ y: 32, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 32, opacity: 0, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 340, damping: 28 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg"
+              className="relative w-full max-w-md"
             >
               <button
                 type="button"
                 onClick={() => setQuickBetCorner(null)}
-                className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-zinc-900 text-zinc-300 hover:text-white"
-                aria-label="Cerrar boleto"
+                className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-900 text-zinc-400 hover:text-white"
+                aria-label="Cerrar"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -381,17 +337,6 @@ export function FightVsCard({
                 onSuccess={() => setQuickBetCorner(null)}
                 compact
               />
-
-              <div className="mt-2 text-center">
-                <Link
-                  href={`/combates/${fight.slug}`}
-                  onClick={() => setQuickBetCorner(null)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 hover:underline"
-                >
-                  <Zap className="h-3 w-3" />
-                  Abrir ficha completa Tale of the Tape de {fight.redFighter.name} vs {fight.blueFighter.name}
-                </Link>
-              </div>
             </motion.div>
           </motion.div>
         )}

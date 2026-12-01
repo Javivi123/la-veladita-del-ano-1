@@ -27,10 +27,10 @@ export async function placeBetAction(input: {
   }
 
   const amount = Math.floor(Number(input.amount));
-  if (!Number.isFinite(amount) || amount < 10) {
+  if (!Number.isFinite(amount) || amount < 1) {
     return {
       ok: false,
-      error: "La apuesta mínima es de 10 V-Coins.",
+      error: "El importe mínimo es de 1 punto.",
     };
   }
 

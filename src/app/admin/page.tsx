@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { ShieldAlert } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateEventConfig } from "@/lib/queries";
@@ -68,18 +67,14 @@ export default async function AdminPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.22em] text-amber-400">
-          <ShieldAlert className="h-3.5 w-3.5" />
-          ORGANIZACIÓN OFICIAL · ACCESO TOTAL
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-5">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-400">
+          Organización
         </span>
-        <h1 className="font-display mt-1 text-5xl tracking-wide text-white sm:text-6xl">
-          CENTRO DE CONTROL DEL EVENTO
+        <h1 className="font-display mt-0.5 text-3xl tracking-wide text-white sm:text-4xl">
+          PANEL DE CONTROL
         </h1>
-        <p className="text-sm text-zinc-400">
-          Controla los estados de cada combate en directo, liquida las V-Coins con protección atómica, gestiona usuarios y edita la cartelera sin tocar código.
-        </p>
       </div>
 
       <AdminDashboardClient

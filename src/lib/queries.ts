@@ -10,13 +10,14 @@ export async function getOrCreateEventConfig() {
     config = await prisma.eventConfig.create({
       data: {
         id: "singleton",
-        eventName: "La Veladita del Año 1",
-        subtitle: "Noche Oficial de Boxeo Amateur entre Amigos",
+        eventName: "La Veladita del Año I",
+        subtitle: "Cartelera Oficial · 5 Combates a 4 Asaltos",
         eventDate: new Date("2026-12-12T18:00:00+01:00"),
         location: "Casa de Guille",
         roundsPerFight: 4,
         restSeconds: 45,
         roundDurationSeconds: 120,
+        initialVCoins: 100,
       },
     });
   }
@@ -213,7 +214,7 @@ export interface LeaderboardEntry {
   currentStreak: number;
 }
 
-export async function getLeaderboard(initialVCoins = 1000): Promise<LeaderboardEntry[]> {
+export async function getLeaderboard(initialVCoins = 100): Promise<LeaderboardEntry[]> {
   const users = await prisma.user.findMany({
     where: {
       role: { not: "ADMIN" },

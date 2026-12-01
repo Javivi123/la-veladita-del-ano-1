@@ -3,21 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { motion } from "framer-motion";
 import {
-  Coins,
   Flame,
-  LogIn,
   LogOut,
   Scale,
-  ShieldAlert,
+  Settings,
   Swords,
   Trophy,
-  User,
   Wallet,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth-actions";
 import { cn, formatVCoins } from "@/lib/utils";
-import { RoleBadge } from "@/components/ui/RoleBadge";
 
 interface NavbarUser {
   id: string;
@@ -30,7 +27,6 @@ interface NavbarUser {
 
 export function Navbar({
   user,
-  eventName = "LA VELADITA I",
 }: {
   user: NavbarUser | null;
   eventName?: string;
@@ -49,57 +45,36 @@ export function Navbar({
 
   const roleActionLink =
     user?.role === "FIGHTER"
-      ? {
-          href: "/panel-peleador",
-          label: "Mi Rincón",
-          icon: Swords,
-          accent: "text-rose-400 border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20",
-        }
+      ? { href: "/panel-peleador", label: "Mi Rincón", icon: Swords }
       : user?.role === "JUDGE"
-      ? {
-          href: "/panel-juez",
-          label: "Cabina Juez",
-          icon: Scale,
-          accent: "text-sky-400 border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20",
-        }
+      ? { href: "/panel-juez", label: "Jueces", icon: Scale }
       : user?.role === "ADMIN"
-      ? {
-          href: "/admin",
-          label: "Centro Control",
-          icon: ShieldAlert,
-          accent: "text-amber-300 border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25",
-        }
+      ? { href: "/admin", label: "Admin", icon: Settings }
       : null;
 
   const navLinks = [
     { href: "/", label: "Cartelera", icon: Swords },
-    { href: "/apuestas", label: "Casa de Apuestas", icon: Flame },
-    { href: "/ranking", label: "Ranking", icon: Trophy },
+    { href: "/apuestas", label: "Apuestas", icon: Flame },
+    { href: "/ranking", label: "Clasificación", icon: Trophy },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#070709]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          {/* Brand Logo */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#060608]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:h-16 sm:px-6">
+          {/* Logo */}
           <Link href="/" className="group flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-500/40 bg-gradient-to-br from-amber-500/25 via-rose-600/20 to-zinc-900 shadow-[0_0_20px_rgba(245,158,11,0.22)] transition-transform group-hover:scale-105">
-              <Swords className="h-4.5 w-4.5 text-amber-400" />
-            </div>
-            <div className="leading-none">
-              <span className="font-display block text-xl tracking-wider text-white sm:text-2xl">
-                {eventName.toUpperCase()}
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-400/90">
-                CASA DE GUILLE · EDICIÓN OFICIAL
-              </span>
-            </div>
+            <span className="font-display text-2xl tracking-wider text-white transition group-hover:text-amber-300 sm:text-[1.7rem]">
+              LA VELADITA
+            </span>
+            <span className="rounded border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 font-display text-xs tracking-widest text-amber-300">
+              I
+            </span>
           </Link>
 
-          {/* Desktop Center Navigation */}
+          {/* Desktop Navigation */}
           <nav className="hidden items-center gap-1 md:flex">
             {navLinks.map((item) => {
-              const Icon = item.icon;
               const active =
                 item.href === "/"
                   ? pathname === "/" || pathname.startsWith("/combates")
@@ -110,13 +85,17 @@ export function Navbar({
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-all",
-                    active
-                      ? "bg-white/10 text-amber-400 shadow-inner"
-                      : "text-zinc-400 hover:bg-white/[0.05] hover:text-white"
+                    "relative rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors",
+                    active ? "text-white" : "text-zinc-400 hover:text-zinc-200"
                   )}
                 >
-                  <Icon className="h-4 w-4" />
+                  {active && (
+                    <motion.span
+                      layoutId="desktop-nav-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-lg border border-white/10 bg-white/[0.07]"
+                    />
+                  )}
                   {item.label}
                 </Link>
               );
@@ -126,41 +105,32 @@ export function Navbar({
               <Link
                 href={roleActionLink.href}
                 className={cn(
-                  "ml-1 flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all",
-                  roleActionLink.accent
+                  "ml-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition",
+                  pathname.startsWith(roleActionLink.href)
+                    ? "border-amber-400/50 bg-amber-500/20 text-amber-200"
+                    : "border-white/10 bg-white/[0.04] text-amber-300 hover:bg-white/[0.08]"
                 )}
               >
-                <roleActionLink.icon className="h-3.5 w-3.5" />
                 {roleActionLink.label}
               </Link>
             )}
           </nav>
 
-          {/* Right User / Wallet Section */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Wallet / Auth */}
+          <div className="flex items-center gap-2">
             {user ? (
               <>
                 <Link
                   href="/perfil"
-                  className="flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20 sm:text-sm"
-                  title="Ver Mi Cartera e Historial"
+                  className="flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
                 >
-                  <Coins className="h-4 w-4 text-amber-400" />
+                  <span className="hidden max-w-[90px] truncate text-zinc-200 sm:inline">
+                    {user.displayName}
+                  </span>
+                  <span className="hidden text-white/20 sm:inline">·</span>
                   <span className="font-mono tabular-nums">
-                    {formatVCoins(user.balance)}
+                    {formatVCoins(user.balance)} PTS
                   </span>
-                  <span className="hidden text-[10px] uppercase text-emerald-400/90 sm:inline">
-                    V-Coins
-                  </span>
-                </Link>
-
-                <Link
-                  href="/perfil"
-                  className="hidden items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] lg:flex"
-                >
-                  <User className="h-3.5 w-3.5 text-zinc-400" />
-                  <span className="max-w-[110px] truncate">{user.displayName}</span>
-                  <RoleBadge role={user.role} isVip={user.isVip} />
                 </Link>
 
                 <button
@@ -168,25 +138,24 @@ export function Navbar({
                   onClick={handleLogout}
                   disabled={isPending}
                   title="Cerrar sesión"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-400 transition hover:border-rose-500/40 hover:text-rose-300"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-3.5 w-3.5" />
                 </button>
               </>
             ) : (
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.1] sm:text-sm"
+                  className="rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:text-white sm:text-sm"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
                   Entrar
                 </Link>
                 <Link
                   href="/registro"
-                  className="rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-zinc-950 shadow-[0_0_20px_rgba(245,158,11,0.35)] transition hover:brightness-110 sm:px-3.5 sm:text-sm"
+                  className="rounded-lg bg-amber-400 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-amber-300 sm:text-sm"
                 >
-                  +1.000 VC Gratis
+                  Registrarse
                 </Link>
               </div>
             )}
@@ -194,56 +163,39 @@ export function Navbar({
         </div>
       </header>
 
-      {/* Mobile Bottom Tab Bar (Optimizado para WhatsApp / Uso con una mano) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#070709]/95 px-2 py-1.5 backdrop-blur-xl md:hidden">
+      {/* Mobile Bottom Navigation */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#060608]/95 px-2 py-1.5 backdrop-blur-xl md:hidden">
         <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
-          <Link
-            href="/"
-            className={cn(
-              "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-semibold transition",
-              pathname === "/" || pathname.startsWith("/combates")
-                ? "text-amber-400 bg-amber-500/10"
-                : "text-zinc-400 hover:text-zinc-200"
-            )}
-          >
-            <Swords className="mb-0.5 h-4 w-4" />
-            Cartelera
-          </Link>
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/"
+                ? pathname === "/" || pathname.startsWith("/combates")
+                : pathname.startsWith(item.href);
 
-          <Link
-            href="/apuestas"
-            className={cn(
-              "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-semibold transition",
-              pathname.startsWith("/apuestas")
-                ? "text-emerald-400 bg-emerald-500/10"
-                : "text-zinc-400 hover:text-zinc-200"
-            )}
-          >
-            <Flame className="mb-0.5 h-4 w-4" />
-            Apuestas
-          </Link>
-
-          <Link
-            href="/ranking"
-            className={cn(
-              "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-semibold transition",
-              pathname.startsWith("/ranking")
-                ? "text-amber-400 bg-amber-500/10"
-                : "text-zinc-400 hover:text-zinc-200"
-            )}
-          >
-            <Trophy className="mb-0.5 h-4 w-4" />
-            Ranking
-          </Link>
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-medium transition",
+                  active ? "text-amber-400" : "text-zinc-500 hover:text-zinc-300"
+                )}
+              >
+                <Icon className="mb-0.5 h-4 w-4" />
+                {item.label}
+              </Link>
+            );
+          })}
 
           {roleActionLink ? (
             <Link
               href={roleActionLink.href}
               className={cn(
-                "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-bold transition",
+                "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-semibold transition",
                 pathname.startsWith(roleActionLink.href)
-                  ? "text-rose-400 bg-rose-500/15"
-                  : "text-amber-300 hover:text-white"
+                  ? "text-amber-400"
+                  : "text-zinc-400"
               )}
             >
               <roleActionLink.icon className="mb-0.5 h-4 w-4" />
@@ -251,16 +203,16 @@ export function Navbar({
             </Link>
           ) : (
             <Link
-              href={user ? "/perfil" : "/registro"}
+              href={user ? "/perfil" : "/login"}
               className={cn(
-                "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-semibold transition",
-                pathname.startsWith("/perfil") || pathname.startsWith("/registro")
-                  ? "text-emerald-400 bg-emerald-500/10"
-                  : "text-zinc-400 hover:text-zinc-200"
+                "flex flex-col items-center justify-center rounded-lg py-1.5 text-[11px] font-medium transition",
+                pathname.startsWith("/perfil") || pathname.startsWith("/login")
+                  ? "text-amber-400"
+                  : "text-zinc-500 hover:text-zinc-300"
               )}
             >
               <Wallet className="mb-0.5 h-4 w-4" />
-              {user ? "Mi Cartera" : "1.000 VC"}
+              {user ? "Cartera" : "Cuenta"}
             </Link>
           )}
         </div>

@@ -3,7 +3,7 @@
 import { Suspense, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, LogIn, Swords } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { loginAction } from "@/actions/auth-actions";
 
 function LoginFormInner() {
@@ -43,37 +43,34 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="velada-card w-full max-w-md rounded-3xl p-6 sm:p-8">
+    <div className="velada-card w-full max-w-sm rounded-3xl p-6 sm:p-7">
       <div className="text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-500/40 bg-amber-500/15 text-amber-400">
-          <Swords className="h-6 w-6" />
-        </div>
-        <h1 className="font-display mt-3 text-4xl tracking-wide text-white">
-          ENTRAR AL RING
+        <h1 className="font-display text-3xl tracking-wide text-white sm:text-4xl">
+          INICIAR SESIÓN
         </h1>
         <p className="mt-1 text-xs text-zinc-400">
-          Accede con tu usuario/apodo y contraseña de La Veladita I
+          Introduce tu usuario y contraseña
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">
-            Usuario / Apodo
+          <label className="mb-1 block text-xs font-semibold text-zinc-300">
+            Usuario
           </label>
           <input
             type="text"
             required
             autoComplete="username"
-            placeholder="Ej: guille, loren, juez1..."
+            placeholder="usuario"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded-xl border border-white/12 bg-[#0A0A0E] px-4 py-3 text-sm text-white outline-none transition focus:border-amber-400"
+            className="w-full rounded-xl border border-white/12 bg-[#09090D] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-amber-400"
           />
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">
+          <label className="mb-1 block text-xs font-semibold text-zinc-300">
             Contraseña
           </label>
           <input
@@ -83,12 +80,12 @@ function LoginFormInner() {
             placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-white/12 bg-[#0A0A0E] px-4 py-3 text-sm text-white outline-none transition focus:border-amber-400"
+            className="w-full rounded-xl border border-white/12 bg-[#09090D] px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-amber-400"
           />
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 p-3 text-xs text-rose-200">
+          <div className="flex items-center gap-2 rounded-xl border border-rose-500/35 bg-rose-500/15 p-2.5 text-xs text-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
             {error}
           </div>
@@ -97,20 +94,19 @@ function LoginFormInner() {
         <button
           type="submit"
           disabled={isPending}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 py-3.5 text-sm font-extrabold uppercase tracking-wider text-zinc-950 shadow-lg transition hover:brightness-110 disabled:opacity-50"
+          className="w-full rounded-xl bg-amber-400 py-3 text-xs font-extrabold uppercase tracking-wider text-zinc-950 transition hover:bg-amber-300 disabled:opacity-50 sm:text-sm"
         >
-          <LogIn className="h-4 w-4" />
-          {isPending ? "Entrando..." : "Iniciar Sesión"}
+          {isPending ? "Entrando..." : "Entrar"}
         </button>
       </form>
 
       <p className="mt-5 text-center text-xs text-zinc-400">
-        ¿Aún no tienes cuenta para apostar?{" "}
+        ¿No tienes cuenta?{" "}
         <Link
           href="/registro"
-          className="font-bold text-emerald-400 hover:underline"
+          className="font-semibold text-amber-400 hover:underline"
         >
-          Créala en 10 segundos (+1.000 V-Coins)
+          Registrarse
         </Link>
       </p>
     </div>
@@ -120,7 +116,7 @@ function LoginFormInner() {
 export default function LoginPage() {
   return (
     <div className="flex min-h-[calc(100dvh-8rem)] items-center justify-center px-4 py-10">
-      <Suspense fallback={<div className="text-sm text-zinc-400">Cargando...</div>}>
+      <Suspense fallback={<div className="text-xs text-zinc-500">Cargando...</div>}>
         <LoginFormInner />
       </Suspense>
     </div>

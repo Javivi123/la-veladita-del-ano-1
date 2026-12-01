@@ -1,13 +1,12 @@
-import { PrismaClient, FightOutcome, BetMethodPick } from "@prisma/client";
+import { PrismaClient, FightOutcome } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { calculateFightOdds } from "../src/lib/odds";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🥊 Iniciando seed de LA VELADITA DEL AÑO 1...");
+  console.log("🥊 Inicializando base de datos oficial — LA VELADITA DEL AÑO I...");
 
-  // Limpieza ordenada para que el seed sea repetible en desarrollo
   await prisma.bet.deleteMany();
   await prisma.judgeScorecard.deleteMany();
   await prisma.user.updateMany({ data: { fighterId: null } });
@@ -16,30 +15,27 @@ async function main() {
   await prisma.user.deleteMany();
   await prisma.eventConfig.deleteMany();
 
-  // 1. Configuración global del evento
+  // 1. Configuración oficial del evento (números realistas: banca inicial 100 PTS)
   await prisma.eventConfig.create({
     data: {
       id: "singleton",
-      eventName: "La Veladita del Año 1",
-      subtitle: "Noche Oficial de Boxeo Amateur entre Amigos",
-      // Sábado 12 de diciembre de 2026, 18:00 CET (UTC+1 -> 17:00 UTC)
+      eventName: "La Veladita del Año I",
+      subtitle: "Cartelera Oficial · 5 Combates a 4 Asaltos",
       eventDate: new Date("2026-12-12T18:00:00+01:00"),
-      location: "Casa de Guille",
+      location: "Recinto Casa de Guille",
       roundsPerFight: 4,
       restSeconds: 45,
       roundDurationSeconds: 120,
       rulesText:
-        "4 asaltos por combate · 45 segundos de descanso entre asaltos · Guantes de 16oz, bucal y casco reglamentario · Árbitro oficial en ring y 2 jueces puntuando sistema 10-Point Must.",
-      announcementBanner:
-        "🔥 CARTELERA OFICIAL CONFIRMADA · Sábado 12 Dic 18:00 en Casa de Guille · ¡Regístrate gratis y apuesta tus 1.000 V-Coins!",
+        "4 asaltos por combate · 45 segundos de descanso · Puntuación oficial 10-Point Must.",
+      announcementBanner: "",
       allowFighterSelfBet: false,
-      initialVCoins: 1000,
+      initialVCoins: 100,
     },
   });
 
-  // 2. Perfiles de los 10 Peleadores Oficiales
+  // 2. Perfiles Oficiales de los 10 Peleadores
   const fightersData = [
-    // Combate 1: Nico vs Tomi
     {
       slug: "nico",
       name: "Nico",
@@ -48,11 +44,11 @@ async function main() {
       weightKg: 67.5,
       heightCm: 176,
       reachCm: 179,
-      age: 16,
+      age: 18,
       stance: "Diestro",
       style: "Velocidad y Contraataque",
-      cornerCoach: "Esquina Norte · Team Rayo",
-      quote: "Cuando suene la campana del primer asalto ya habré conectado tres jabs.",
+      cornerCoach: "Esquina Roja",
+      quote: "Velocidad de manos y precisión desde el primer campanazo.",
     },
     {
       slug: "tomi",
@@ -62,13 +58,12 @@ async function main() {
       weightKg: 69.0,
       heightCm: 174,
       reachCm: 175,
-      age: 16,
+      age: 18,
       stance: "Diestro",
       style: "Presión Constante",
-      cornerCoach: "Esquina Sur · Team Acero",
-      quote: "En el jardín de Guille no hay dónde esconderse. Voy hacia delante los 4 rounds.",
+      cornerCoach: "Esquina Azul",
+      quote: "Presión continua en la corta distancia durante los cuatro asaltos.",
     },
-    // Combate 2: Xavi vs Piccino
     {
       slug: "xavi",
       name: "Xavi",
@@ -77,11 +72,11 @@ async function main() {
       weightKg: 65.5,
       heightCm: 178,
       reachCm: 181,
-      age: 16,
+      age: 18,
       stance: "Zurdo",
-      style: "Técnico de Larga Distancia",
-      cornerCoach: "Rincón Táctico · Coach Dani",
-      quote: "Precisión quirúrgica. Cada golpe lleva nombre, apellido y recibo.",
+      style: "Larga Distancia",
+      cornerCoach: "Esquina Roja",
+      quote: "Control de distancia, guardia zurda y golpeo selectivo.",
     },
     {
       slug: "piccino",
@@ -91,13 +86,12 @@ async function main() {
       weightKg: 66.0,
       heightCm: 173,
       reachCm: 174,
-      age: 16,
+      age: 18,
       stance: "Diestro",
-      style: "Fajador Explosivo",
-      cornerCoach: "Rincón Azzurro · Team Furia",
-      quote: "Mucha técnica hasta que entra la primera derecha volada.",
+      style: "Ofensivo",
+      cornerCoach: "Esquina Azul",
+      quote: "Ritmo alto e intercambio explosivo desde el centro del ring.",
     },
-    // Combate 3: Leo vs Michelle
     {
       slug: "leo",
       name: "Leo",
@@ -106,11 +100,11 @@ async function main() {
       weightKg: 64.0,
       heightCm: 175,
       reachCm: 177,
-      age: 16,
+      age: 18,
       stance: "Diestro",
       style: "Boxeo Clásico",
-      cornerCoach: "Esquina Dorada · Team Rugido",
-      quote: "Sangre fría, guardia alta y cardio para diez asaltos si hace falta.",
+      cornerCoach: "Esquina Roja",
+      quote: "Guardia firme, fondo físico y dominio del tempo.",
     },
     {
       slug: "michelle",
@@ -120,13 +114,12 @@ async function main() {
       weightKg: 62.5,
       heightCm: 171,
       reachCm: 173,
-      age: 16,
+      age: 18,
       stance: "Ambidiestra",
-      style: "Esquiva y Volumen",
-      cornerCoach: "Esquina Veneno · Team Cobra",
-      quote: "Rápida de pies, letal al contragolpe. Vais a perder vuestras V-Coins si dudáis.",
+      style: "Esquiva y Contragolpe",
+      cornerCoach: "Esquina Azul",
+      quote: "Desplazamiento lateral rápido y respuesta inmediata al fallo.",
     },
-    // Combate 4: Josema vs Salva
     {
       slug: "josema",
       name: "Josema",
@@ -135,11 +128,11 @@ async function main() {
       weightKg: 73.0,
       heightCm: 180,
       reachCm: 183,
-      age: 16,
+      age: 18,
       stance: "Diestro",
-      style: "Pegador Pesado",
-      cornerCoach: "Rincón Forja · Team Yunque",
-      quote: "No vengo a puntuar para los jueces, vengo a que tiemble Casa de Guille.",
+      style: "Pegador",
+      cornerCoach: "Esquina Roja",
+      quote: "Potencia de golpeo en cada cruce buscando cerrar antes del límite.",
     },
     {
       slug: "salva",
@@ -149,13 +142,12 @@ async function main() {
       weightKg: 72.5,
       heightCm: 179,
       reachCm: 180,
-      age: 16,
+      age: 18,
       stance: "Zurdo",
-      style: "Guardia Hermética y Gancho",
-      cornerCoach: "Rincón Titán · Team Roca",
-      quote: "Que tire todo lo que quiera; en el tercer asalto empieza mi fiesta.",
+      style: "Defensa y Gancho",
+      cornerCoach: "Esquina Azul",
+      quote: "Defensa sólida en los primeros asaltos y desgaste progresivo.",
     },
-    // Combate 5 (Main Event): Loren vs Boro
     {
       slug: "loren",
       name: "Loren",
@@ -164,11 +156,11 @@ async function main() {
       weightKg: 71.0,
       heightCm: 181,
       reachCm: 185,
-      age: 16,
+      age: 18,
       stance: "Diestro",
-      style: "Todoterreno Estelar",
-      cornerCoach: "Esquina Imperial · Main Event",
-      quote: "El Main Event tiene dueño desde que se anunció el cartel. Cinturón para casa.",
+      style: "Completo",
+      cornerCoach: "Esquina Roja · Main Event",
+      quote: "Preparado al cien por cien para liderar el combate estelar de la noche.",
     },
     {
       slug: "boro",
@@ -178,11 +170,11 @@ async function main() {
       weightKg: 71.5,
       heightCm: 180,
       reachCm: 184,
-      age: 16,
+      age: 18,
       stance: "Diestro",
-      style: "Agresividad Total",
-      cornerCoach: "Esquina Caos · Main Event",
-      quote: "Las luces grandes son para los grandes. En el estelar no hay amigos en el ring.",
+      style: "Agresivo",
+      cornerCoach: "Esquina Azul · Main Event",
+      quote: "Mentalidad ganadora para llevarse el Main Event sin dejar dudas.",
     },
   ];
 
@@ -192,13 +184,13 @@ async function main() {
     fightersBySlug[data.slug] = created;
   }
 
-  // 3. Los 5 Combates Oficiales en orden exacto
+  // 3. Cartelera Oficial (Combates 1 a 5)
   const fightsData = [
     {
       slug: "nico-vs-tomi",
       orderIndex: 1,
-      title: "Combate 1 · Apertura de Gala",
-      category: "Peso Welter Ligero · 4 Rounds",
+      title: "Combate 1",
+      category: "Peso Welter · 4 Asaltos",
       isMainEvent: false,
       redSlug: "nico",
       blueSlug: "tomi",
@@ -206,8 +198,8 @@ async function main() {
     {
       slug: "xavi-vs-piccino",
       orderIndex: 2,
-      title: "Combate 2 · Duelo de Estilos",
-      category: "Peso Pluma Amateur · 4 Rounds",
+      title: "Combate 2",
+      category: "Peso Ligero · 4 Asaltos",
       isMainEvent: false,
       redSlug: "xavi",
       blueSlug: "piccino",
@@ -215,8 +207,8 @@ async function main() {
     {
       slug: "leo-vs-michelle",
       orderIndex: 3,
-      title: "Combate 3 · Choque Eléctrico",
-      category: "Peso Ligero Especial · 4 Rounds",
+      title: "Combate 3",
+      category: "Peso Pluma · 4 Asaltos",
       isMainEvent: false,
       redSlug: "leo",
       blueSlug: "michelle",
@@ -225,7 +217,7 @@ async function main() {
       slug: "josema-vs-salva",
       orderIndex: 4,
       title: "Combate 4 · Co-Main Event",
-      category: "Peso Medio Pesado · 4 Rounds",
+      category: "Peso Medio · 4 Asaltos",
       isMainEvent: false,
       redSlug: "josema",
       blueSlug: "salva",
@@ -233,8 +225,8 @@ async function main() {
     {
       slug: "loren-vs-boro",
       orderIndex: 5,
-      title: "Combate 5 · MAIN EVENT ESTELAR",
-      category: "Campeonato La Veladita I · 4 Rounds",
+      title: "Combate 5 · Main Event",
+      category: "Estelar · 4 Asaltos",
       isMainEvent: true,
       redSlug: "loren",
       blueSlug: "boro",
@@ -263,47 +255,43 @@ async function main() {
     fightsBySlug[f.slug] = created;
   }
 
-  // 4. Hashes de contraseñas
   const adminHash = await bcrypt.hash("veladita2026", 10);
   const judgeHash = await bcrypt.hash("juez2026", 10);
   const fighterHash = await bcrypt.hash("boxeo2026", 10);
   const userHash = await bcrypt.hash("amigos2026", 10);
 
-  // Cuenta ADMIN
   await prisma.user.create({
     data: {
       username: "admin",
-      displayName: "Organizador Oficial",
+      displayName: "Organización",
       passwordHash: adminHash,
       role: "ADMIN",
       isVip: true,
-      balance: 5000,
+      balance: 500,
     },
   });
 
-  // 2 Cuentas JUDGE
-  const juez1 = await prisma.user.create({
+  await prisma.user.create({
     data: {
       username: "juez1",
-      displayName: "Juez Álex (Mesa 1)",
+      displayName: "Juez Oficial 1",
       passwordHash: judgeHash,
       role: "JUDGE",
-      balance: 1000,
+      balance: 100,
     },
   });
 
   await prisma.user.create({
     data: {
       username: "juez2",
-      displayName: "Juez Dani (Mesa 2)",
+      displayName: "Juez Oficial 2",
       passwordHash: judgeHash,
       role: "JUDGE",
-      balance: 1000,
+      balance: 100,
     },
   });
 
-  // 10 Cuentas FIGHTER vinculadas a su perfil
-  const fighterUsersBySlug: Record<string, { id: string; balance: number }> = {};
+  const fighterUsersBySlug: Record<string, { id: string }> = {};
   for (const data of fightersData) {
     const fighterRecord = fightersBySlug[data.slug];
     const u = await prisma.user.create({
@@ -313,21 +301,20 @@ async function main() {
         passwordHash: fighterHash,
         role: "FIGHTER",
         fighterId: fighterRecord.id,
-        balance: 1000,
+        balance: 100,
       },
     });
     fighterUsersBySlug[data.slug] = u;
   }
 
-  // 3 Cuentas USER normales (espectadores/amigos)
   const guille = await prisma.user.create({
     data: {
       username: "guille",
-      displayName: "Guille (Anfitrión)",
+      displayName: "Guille",
       passwordHash: userHash,
       role: "USER",
       isVip: true,
-      balance: 1000,
+      balance: 100,
     },
   });
 
@@ -337,7 +324,7 @@ async function main() {
       displayName: "Marcos",
       passwordHash: userHash,
       role: "USER",
-      balance: 1000,
+      balance: 100,
     },
   });
 
@@ -347,128 +334,29 @@ async function main() {
       displayName: "Lucía",
       passwordHash: userHash,
       role: "USER",
-      balance: 1000,
+      balance: 100,
     },
   });
 
-  // 5. Apuestas públicas iniciales (simuladas en orden cronológico real calculando cuotas Parimutuel)
   const seedBets: Array<{
     userId: string;
     fightSlug: string;
     corner: FightOutcome;
     amount: number;
-    methodPick?: BetMethodPick;
-    message?: string;
     minutesAgo: number;
   }> = [
-    {
-      userId: guille.id,
-      fightSlug: "loren-vs-boro",
-      corner: "RED",
-      amount: 300,
-      methodPick: "DECISION",
-      message: "En mi casa gana Loren a los puntos, primer aviso 🔥",
-      minutesAgo: 95,
-    },
-    {
-      userId: marcos.id,
-      fightSlug: "loren-vs-boro",
-      corner: "BLUE",
-      amount: 250,
-      methodPick: "KO_TKO",
-      message: "Boro viene entrenando durísimo, sorpresa en el Main Event",
-      minutesAgo: 84,
-    },
-    {
-      userId: lucia.id,
-      fightSlug: "loren-vs-boro",
-      corner: "RED",
-      amount: 200,
-      message: "Team Loren siempre ✨",
-      minutesAgo: 70,
-    },
-    {
-      userId: marcos.id,
-      fightSlug: "nico-vs-tomi",
-      corner: "RED",
-      amount: 200,
-      methodPick: "DECISION",
-      message: "Nico tiene demasiado juego de piernas",
-      minutesAgo: 62,
-    },
-    {
-      userId: lucia.id,
-      fightSlug: "nico-vs-tomi",
-      corner: "BLUE",
-      amount: 150,
-      methodPick: "KO_TKO",
-      message: "El Tanque Tomi no perdona en corto 💥",
-      minutesAgo: 55,
-    },
-    {
-      userId: fighterUsersBySlug["boro"].id,
-      fightSlug: "nico-vs-tomi",
-      corner: "RED",
-      amount: 250,
-      message: "Mis V-Coins van con el Relámpago Nico",
-      minutesAgo: 48,
-    },
-    {
-      userId: guille.id,
-      fightSlug: "xavi-vs-piccino",
-      corner: "BLUE",
-      amount: 200,
-      methodPick: "KO_TKO",
-      message: "Piccino sale como un tren desde el segundo 1",
-      minutesAgo: 40,
-    },
-    {
-      userId: lucia.id,
-      fightSlug: "xavi-vs-piccino",
-      corner: "RED",
-      amount: 250,
-      methodPick: "DECISION",
-      message: "La zurda de Xavi manda",
-      minutesAgo: 33,
-    },
-    {
-      userId: marcos.id,
-      fightSlug: "leo-vs-michelle",
-      corner: "BLUE",
-      amount: 250,
-      methodPick: "DECISION",
-      message: "Michelle va a dar espectáculo de esquivas 🐍",
-      minutesAgo: 26,
-    },
-    {
-      userId: guille.id,
-      fightSlug: "leo-vs-michelle",
-      corner: "RED",
-      amount: 150,
-      message: "Combatazo igualadísimo, voy con Leo",
-      minutesAgo: 19,
-    },
-    {
-      userId: fighterUsersBySlug["loren"].id,
-      fightSlug: "josema-vs-salva",
-      corner: "RED",
-      amount: 300,
-      methodPick: "KO_TKO",
-      message: "El Martillo Josema pega como un camión",
-      minutesAgo: 14,
-    },
-    {
-      userId: lucia.id,
-      fightSlug: "josema-vs-salva",
-      corner: "BLUE",
-      amount: 200,
-      methodPick: "DECISION",
-      message: "Salva aguanta todo y remonta en los rounds 3 y 4",
-      minutesAgo: 7,
-    },
+    { userId: guille.id, fightSlug: "loren-vs-boro", corner: "RED", amount: 25, minutesAgo: 80 },
+    { userId: marcos.id, fightSlug: "loren-vs-boro", corner: "BLUE", amount: 20, minutesAgo: 68 },
+    { userId: lucia.id, fightSlug: "loren-vs-boro", corner: "RED", amount: 15, minutesAgo: 54 },
+    { userId: marcos.id, fightSlug: "nico-vs-tomi", corner: "RED", amount: 20, minutesAgo: 46 },
+    { userId: lucia.id, fightSlug: "nico-vs-tomi", corner: "BLUE", amount: 15, minutesAgo: 39 },
+    { userId: fighterUsersBySlug["boro"].id, fightSlug: "nico-vs-tomi", corner: "RED", amount: 20, minutesAgo: 31 },
+    { userId: guille.id, fightSlug: "xavi-vs-piccino", corner: "BLUE", amount: 15, minutesAgo: 24 },
+    { userId: lucia.id, fightSlug: "xavi-vs-piccino", corner: "RED", amount: 25, minutesAgo: 18 },
+    { userId: marcos.id, fightSlug: "leo-vs-michelle", corner: "BLUE", amount: 20, minutesAgo: 12 },
+    { userId: fighterUsersBySlug["loren"].id, fightSlug: "josema-vs-salva", corner: "RED", amount: 25, minutesAgo: 6 },
   ];
 
-  // Track pools in-memory to compute authentic oddsAtPlacement and deduct balances
   const poolTracker: Record<string, { red: number; blue: number }> = {};
   for (const slug of Object.keys(fightsBySlug)) {
     poolTracker[slug] = { red: 0, blue: 0 };
@@ -482,9 +370,6 @@ async function main() {
     const oddsSummary = calculateFightOdds(nextRed, nextBlue);
     const oddsSnapshot = b.corner === "RED" ? oddsSummary.redOdds : oddsSummary.blueOdds;
 
-    const pickedFighterId =
-      b.corner === "RED" ? fight.redFighterId : fight.blueFighterId;
-
     await prisma.$transaction([
       prisma.user.update({
         where: { id: b.userId },
@@ -495,11 +380,9 @@ async function main() {
           userId: b.userId,
           fightId: fight.id,
           pickedCorner: b.corner,
-          pickedFighterId,
+          pickedFighterId: b.corner === "RED" ? fight.redFighterId : fight.blueFighterId,
           amount: b.amount,
-          methodPick: b.methodPick ?? null,
           oddsAtPlacement: oddsSnapshot,
-          message: b.message ?? null,
           createdAt: new Date(Date.now() - b.minutesAgo * 60 * 1000),
         },
       }),
@@ -509,40 +392,12 @@ async function main() {
     currentPools.blue = nextBlue;
   }
 
-  // Borrador inicial de tarjeta en Juez 1 para que al entrar a /panel-juez vea el sistema listo
-  await prisma.judgeScorecard.create({
-    data: {
-      fightId: fightsBySlug["nico-vs-tomi"].id,
-      judgeId: juez1.id,
-      r1Red: 10,
-      r1Blue: 9,
-      r2Red: 9,
-      r2Blue: 10,
-      r3Red: 10,
-      r3Blue: 9,
-      r4Red: 10,
-      r4Blue: 9,
-      totalRed: 39,
-      totalBlue: 37,
-      winnerPick: "RED",
-      methodPick: "DECISION_DIVIDIDA",
-      verdictText:
-        "Tarjeta preparada en borrador para la noche del evento. Lista para puntuar asalto a asalto desde el móvil.",
-      bestMoment: "Pendiente del campanazo inicial",
-      isPublished: false,
-    },
-  });
-
-  console.log("✅ Seed completado con éxito:");
-  console.log("   - 5 combates oficiales creados (Nico vs Tomi ... Loren vs Boro)");
-  console.log("   - 10 perfiles de peleadores + cuentas FIGHTER vinculadas");
-  console.log("   - 1 ADMIN (admin / veladita2026), 2 JUDGE (juez1, juez2 / juez2026)");
-  console.log("   - 3 espectadores VIP/USER (guille, marcos, lucia / amigos2026) con 12 apuestas activas");
+  console.log("✅ Seed oficial completado.");
 }
 
 main()
   .catch((e) => {
-    console.error("❌ Error en el seed:", e);
+    console.error("❌ Error en seed:", e);
     process.exit(1);
   })
   .finally(async () => {

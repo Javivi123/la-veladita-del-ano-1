@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LA VELADITA DEL AÑO 1 · Cartelera Oficial y V-Coins",
+  title: "LA VELADITA I · Cartelera Oficial",
   description:
-    "Web oficial de La Veladita del Año 1 (12 Dic 2026 · Casa de Guille). Cartelera de boxeo amateur, cuotas Parimutuel en vivo con V-Coins gratuitas, jueces y ranking.",
+    "Cartelera oficial de La Veladita I · 12 de diciembre de 2026.",
 };
 
 export const viewport: Viewport = {

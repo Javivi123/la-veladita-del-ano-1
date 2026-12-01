@@ -4,8 +4,8 @@ export const BASE_ODDS = 1.9;
 export const MIN_ODDS = 1.1;
 export const MAX_ODDS = 10.0;
 export const HOUSE_FACTOR = 0.95;
-export const VIRTUAL_LIQUIDITY_PER_CORNER = 250;
-export const METHOD_BONUS_MULTIPLIER = 0.25;
+export const VIRTUAL_LIQUIDITY_PER_CORNER = 25;
+export const METHOD_BONUS_MULTIPLIER = 0;
 
 export interface FightOddsSummary {
   redPool: number;

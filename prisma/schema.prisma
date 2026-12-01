@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  FIGHTER
+  JUDGE
+  ADMIN
+}
+
+enum FightStatus {
+  PROXIMAMENTE
+  APUESTAS_ABIERTAS
+  EN_DIRECTO
+  FINALIZADO
+}
+
+enum FightOutcome {
+  RED
+  BLUE
+  DRAW
+}
+
+enum FinishMethod {
+  DECISION_UNANIME
+  DECISION_DIVIDIDA
+  DECISION_MAYORITARIA
+  KO_TKO
+  ABANDONO
+  EMPATE
+}
+
+enum BetMethodPick {
+  KO_TKO
+  DECISION
+}
+
+enum BetStatus {
+  PENDIENTE
+  GANADA
+  PERDIDA
+  REEMBOLSADA
+}
+
+model EventConfig {
+  id                   String   @id @default("singleton")
+  eventName            String   @default("La Veladita del Año 1")
+  subtitle             String   @default("Noche Oficial de Boxeo Amateur entre Amigos")
+  eventDate            DateTime @default("2026-12-12T17:00:00.000Z")
+  location             String   @default("Casa de Guille")
+  roundsPerFight       Int      @default(4)
+  restSeconds          Int      @default(45)
+  roundDurationSeconds Int      @default(120)
+  rulesText            String   @default("4 asaltos por combate · 45 segundos de descanso entre asaltos · Casco, bucal y guantes obligatorios · Respeto máximo dentro y fuera del ring.")
+  announcementBanner   String   @default("¡APUESTAS ABIERTAS CON V-COINS GRATUITAS! Regístrate en 10 segundos y recibe 1.000 V-Coins iniciales.")
+  streamUrl            String?
+  allowFighterSelfBet  Boolean  @default(false)
+  initialVCoins        Int      @default(1000)
+  updatedAt            DateTime @updatedAt
+}
+
+model User {
+  id           String           @id @default(cuid())
+  username     String           @unique
+  displayName  String
+  passwordHash String
+  role         Role             @default(USER)
+  isVip        Boolean          @default(false)
+  balance      Int              @default(1000)
+  fighterId    String?          @unique
+  fighter      Fighter?         @relation(fields: [fighterId], references: [id], onDelete: SetNull)
+  bets         Bet[]
+  scorecards   JudgeScorecard[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([role])
+  @@index([balance])
+}
+
+model Fighter {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  nickname         String
+  photoUrl         String   @default("/fighters/default-red.svg")
+  weightKg         Float
+  heightCm         Int
+  reachCm          Int
+  age              Int      @default(16)
+  stance           String   @default("Diestro")
+  style            String   @default("Pegador")
+  cornerCoach      String
+  quote            String
+  user             User?
+  redCornerFights  Fight[]  @relation("RedCorner")
+  blueCornerFights Fight[]  @relation("BlueCorner")
+  wonFights        Fight[]  @relation("FightWinner")
+  betsPicked       Bet[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([name])
+}
+
+model Fight {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  orderIndex      Int
+  title           String
+  category        String           @default("Peso Amateur")
+  isMainEvent     Boolean          @default(false)
+  rounds          Int              @default(4)
+  status          FightStatus      @default(APUESTAS_ABIERTAS)
+  redFighterId    String
+  blueFighterId   String
+  redFighter      Fighter          @relation("RedCorner", fields: [redFighterId], references: [id])
+  blueFighter     Fighter          @relation("BlueCorner", fields: [blueFighterId], references: [id])
+  winnerCorner    FightOutcome?
+  winnerId        String?
+  winner          Fighter?         @relation("FightWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+  winMethod       FinishMethod?
+  officialSummary String?
+  isSettled       Boolean          @default(false)
+  settledAt       DateTime?
+  bets            Bet[]
+  scorecards      JudgeScorecard[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([orderIndex])
+  @@index([status])
+}
+
+model Bet {
+  id              String         @id @default(cuid())
+  userId          String
+  fightId         String
+  pickedCorner    FightOutcome
+  pickedFighterId String
+  amount          Int
+  methodPick      BetMethodPick?
+  oddsAtPlacement Float
+  finalOdds       Float?
+  methodHit       Boolean        @default(false)
+  payout          Int?
+  status          BetStatus      @default(PENDIENTE)
+  message         String?
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fight           Fight          @relation(fields: [fightId], references: [id], onDelete: Cascade)
+  pickedFighter   Fighter        @relation(fields: [pickedFighterId], references: [id])
+  createdAt       DateTime       @default(now())
+
+  @@index([fightId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+}
+
+model JudgeScorecard {
+  id          String       @id @default(cuid())
+  fightId     String
+  judgeId     String
+  r1Red       Int          @default(10)
+  r1Blue      Int          @default(9)
+  r2Red       Int          @default(10)
+  r2Blue      Int          @default(9)
+  r3Red       Int          @default(10)
+  r3Blue      Int          @default(9)
+  r4Red       Int          @default(10)
+  r4Blue      Int          @default(9)
+  totalRed    Int          @default(40)
+  totalBlue   Int          @default(36)
+  winnerPick  FightOutcome @default(RED)
+  methodPick  FinishMethod @default(DECISION_UNANIME)
+  verdictText String       @default("")
+  bestMoment  String?
+  isPublished Boolean      @default(false)
+  fight       Fight        @relation(fields: [fightId], references: [id], onDelete: Cascade)
+  judge       User         @relation(fields: [judgeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([fightId, judgeId])
+  @@index([fightId])
+}

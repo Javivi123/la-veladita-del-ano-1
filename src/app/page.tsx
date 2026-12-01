@@ -28,15 +28,68 @@ import { formatVCoins } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [config, user, analytics, recentBets] = await Promise.all([
-    getOrCreateEventConfig(),
-    getCurrentUser(),
-    getGlobalEventAnalytics(),
-    getPublicBetsFeed({ limit: 12 }),
-  ]);
+  let dbData: {
+    config: Awaited<ReturnType<typeof getOrCreateEventConfig>>;
+    user: Awaited<ReturnType<typeof getCurrentUser>>;
+    analytics: Awaited<ReturnType<typeof getGlobalEventAnalytics>>;
+    recentBets: Awaited<ReturnType<typeof getPublicBetsFeed>>;
+    top5: Awaited<ReturnType<typeof getLeaderboard>>;
+  } | null = null;
 
-  const leaderboard = await getLeaderboard(config.initialVCoins);
-  const top5 = leaderboard.slice(0, 5);
+  try {
+    const [config, user, analytics, recentBets] = await Promise.all([
+      getOrCreateEventConfig(),
+      getCurrentUser(),
+      getGlobalEventAnalytics(),
+      getPublicBetsFeed({ limit: 12 }),
+    ]);
+    const leaderboard = await getLeaderboard(config.initialVCoins);
+    dbData = {
+      config,
+      user,
+      analytics,
+      recentBets,
+      top5: leaderboard.slice(0, 5),
+    };
+  } catch {
+    dbData = null;
+  }
+
+  if (!dbData) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-16">
+        <div className="velada-card-gold rounded-3xl p-6 sm:p-8">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+            ⚡ Casi listo · Falta conectar la Base de Datos en Vercel
+          </span>
+          <h1 className="font-display mt-4 text-4xl text-white sm:text-5xl">
+            CONECTA POSTGRESQL EN 3 CLICS
+          </h1>
+          <p className="mt-2 text-sm text-zinc-300">
+            La aplicación ya está desplegada en Vercel, pero aún no tiene una base de datos PostgreSQL vinculada. Haz esto sin tocar código:
+          </p>
+          <ol className="mt-5 space-y-3 text-sm text-zinc-200">
+            <li className="rounded-2xl border border-white/10 bg-black/40 p-3.5">
+              <strong className="text-amber-300">1.</strong> En el panel de tu proyecto en{" "}
+              <strong>Vercel</strong>, entra arriba en la pestaña{" "}
+              <strong>Storage</strong>.
+            </li>
+            <li className="rounded-2xl border border-white/10 bg-black/40 p-3.5">
+              <strong className="text-amber-300">2.</strong> Pulsa{" "}
+              <strong>Create Database → Neon (Serverless Postgres)</strong>, elige el plan gratuito (Free) y dale a <strong>Connect</strong> a este proyecto.
+            </li>
+            <li className="rounded-2xl border border-white/10 bg-black/40 p-3.5">
+              <strong className="text-amber-300">3.</strong> Ve a la pestaña{" "}
+              <strong>Deployments</strong>, pulsa los 3 puntitos del último despliegue y haz clic en{" "}
+              <strong>Redeploy</strong>. ¡Las tablas, los 5 combates y los usuarios se crearán solos automáticamente!
+            </li>
+          </ol>
+        </div>
+      </div>
+    );
+  }
+
+  const { config, user, analytics, recentBets, top5 } = dbData;
 
   return (
     <div className="pb-10">

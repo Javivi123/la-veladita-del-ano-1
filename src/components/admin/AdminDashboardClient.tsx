@@ -793,6 +793,26 @@ function AdminFighterEditorCard({
           </div>
 
           <div className="grid grid-cols-2 gap-2">
+            <select
+              value={stance}
+              onChange={(e) => setStance(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-[#0A0A0E] px-2.5 py-1.5 text-xs text-white"
+            >
+              <option value="Diestro">Diestro</option>
+              <option value="Zurdo">Zurdo</option>
+              <option value="Ambidiestro">Ambidiestro</option>
+              <option value="Ambidiestra">Ambidiestra</option>
+            </select>
+            <input
+              type="text"
+              placeholder="Estilo de boxeo"
+              value={style}
+              onChange={(e) => setStyle(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-[#0A0A0E] px-2.5 py-1.5 text-xs text-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
               placeholder="Esquina / Coach"

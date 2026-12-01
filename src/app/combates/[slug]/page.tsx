@@ -2,13 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Award,
   Crown,
-  Flame,
   MessageSquareQuote,
   Scale,
   Shield,
-  Swords,
   Trophy,
   Users,
 } from "lucide-react";

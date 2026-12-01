@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" fill="none">
+  <defs>
+    <radialGradient id="aura-piccino" cx="50%" cy="42%" r="48%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#60A5FA" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#070709" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body-piccino" x1="250" y1="65" x2="250" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2E2E3A"/>
+      <stop offset="55%" stop-color="#15151D"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </linearGradient>
+    <linearGradient id="rim-piccino" x1="110" y1="80" x2="390" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#2563EB" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="fade-piccino" x1="250" y1="470" x2="250" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070709" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#070709" stop-opacity="0.98"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ring Spotlight Aura -->
+  <circle cx="250" cy="260" r="235" fill="url(#aura-piccino)"/>
+  
+
+  <!-- Torso & Athletic Shoulders -->
+  <path d="M110 610 L128 362 C132 292, 174 250, 214 236 L222 202 L278 202 L286 236 C326 250, 368 292, 372 362 L390 610 Z"
+        fill="url(#body-piccino)" stroke="url(#rim-piccino)" stroke-width="3.2"/>
+
+  <!-- Head & Jawline -->
+  <path d="M210 122 C210 76, 290 76, 290 122 C292 162, 276 198, 250 205 C224 198, 208 162, 210 122 Z"
+        fill="#20202B" stroke="url(#rim-piccino)" stroke-width="2.8"/>
+  <path d="M212 96 C215 62, 285 62, 288 96 C275 82, 225 82, 212 96 Z" fill="#0E0E14" stroke="#2563EB" stroke-opacity="0.65" stroke-width="1.5"/>
+
+  <!-- Subtle Brow Shadow -->
+  <path d="M224 134 Q250 142 276 134" stroke="#2563EB" stroke-opacity="0.45" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- Chest Definition -->
+  <path d="M185 286 Q250 314 315 286" stroke="#2563EB" stroke-opacity="0.38" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M250 298 L250 470" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- Left Forearm & High-Guard 16oz Glove -->
+  <path d="M138 438 L176 284 L224 300 L196 454 Z" fill="#181822" stroke="url(#rim-piccino)" stroke-width="2.4"/>
+  <rect x="164" y="268" width="58" height="22" rx="6" transform="rotate(14 164 268)" fill="#F8FAFC" fill-opacity="0.92"/>
+  <path d="M154 218 C154 182, 224 180, 228 222 C232 256, 214 278, 178 276 C158 274, 150 248, 154 218 Z"
+        fill="#1D4ED8" stroke="#60A5FA" stroke-width="2.8"/>
+  <path d="M170 204 Q198 198 214 218" stroke="#FFFFFF" stroke-opacity="0.48" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Right Forearm & Lead 16oz Glove -->
+  <path d="M362 444 L322 276 L274 292 L302 458 Z" fill="#181822" stroke="url(#rim-piccino)" stroke-width="2.4"/>
+  <rect x="276" y="268" width="58" height="22" rx="6" transform="rotate(-14 276 268)" fill="#F8FAFC" fill-opacity="0.92"/>
+  <path d="M270 212 C274 174, 344 176, 346 216 C348 252, 332 274, 294 272 C272 270, 266 244, 270 212 Z"
+        fill="#2563EB" stroke="#60A5FA" stroke-width="2.8"/>
+  <path d="M288 198 Q316 192 332 212" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Championship Belt Silhouette for Main Event -->
+  
+
+  <!-- Smooth Bottom Vignette for Poster Cutout Blend -->
+  <rect x="0" y="470" width="500" height="150" fill="url(#fade-piccino)"/>
+</svg>
